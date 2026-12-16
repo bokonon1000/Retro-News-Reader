@@ -28,8 +28,9 @@
       background-color: #1a1814;
       color: var(--phosphor-main);
       margin: 0;
+      height: 100dvh;
       min-height: 100dvh;
-      overflow-x: hidden;
+      overflow: hidden;
       -webkit-tap-highlight-color: transparent;
       padding-top: env(safe-area-inset-top);
       padding-bottom: env(safe-area-inset-bottom);
@@ -121,11 +122,11 @@
     }
   </style>
 </head>
-<body class="p-2.5 sm:p-6 flex items-center justify-center">
+<body class="p-2 sm:p-4 flex items-stretch justify-center">
   <!-- Outer Apple //e Monitor Chassis -->
-  <div class="apple-bezel w-full max-w-4xl rounded-2xl sm:rounded-3xl p-2.5 sm:p-7 border-2 border-[#9d8f75] overflow-hidden">
+  <div class="apple-bezel w-full max-w-4xl h-full rounded-2xl sm:rounded-3xl p-2.5 sm:p-6 border-2 border-[#9d8f75] overflow-hidden flex flex-col">
     <!-- Top Bezel Branding & Controls -->
-    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 sm:mb-3 px-0.5 sm:px-1 text-[#3a3226]">
+    <div class="shrink-0 flex flex-wrap items-center justify-between gap-2 mb-2 sm:mb-3 px-0.5 sm:px-1 text-[#3a3226]">
       <div class="flex flex-col min-w-0 max-w-full">
         <div class="flex items-center gap-2">
           <span class="inline-block w-3 h-3 rounded-full bg-red-600 shadow-[0_0_8px_rgba(220,38,38,0.85)] shrink-0"></span>
@@ -145,7 +146,7 @@
     </div>
 
     <!-- Column Width & Text Size Selector Bar -->
-    <div class="mb-2.5 sm:mb-3 px-0.5 sm:px-1 grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-2 text-xs sm:text-lg text-[#3a3226]">
+    <div class="shrink-0 mb-2 sm:mb-3 px-0.5 sm:px-1 grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-2 text-xs sm:text-lg text-[#3a3226]">
       <label for="poolSizeSelect" class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 uppercase tracking-wider min-w-0">
         <span class="text-[10px] sm:text-base truncate">POOL SIZE</span>
         <select id="poolSizeSelect" aria-label="Select story pool size" class="apple-key w-full sm:w-auto px-2 py-1.5 sm:px-2.5 sm:py-1 rounded text-xs sm:text-base uppercase cursor-pointer min-h-[38px]">
@@ -178,7 +179,7 @@
     </div>
 
     <!-- CRT Monitor Screen -->
-    <div class="crt-screen rounded-xl sm:rounded-2xl border-4 border-[#221e18] h-[58dvh] sm:h-[68vh] flex flex-col">
+    <div class="crt-screen rounded-xl sm:rounded-2xl border-4 border-[#221e18] flex-1 min-h-0 flex flex-col">
       <!-- Scrollable Story Viewport (Displays Paper/Journal, Date & Time, Author, Location, Headline, News Text) -->
       <article id="storyScrollArea" class="crt-scroll flex-1 overflow-y-auto px-3.5 sm:px-8 py-3.5 sm:py-6 space-y-2.5 sm:space-y-4 text-base sm:text-2xl leading-snug relative z-10">
         <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b border-current/25 pb-2 text-sm sm:text-xl opacity-90">
@@ -208,9 +209,9 @@
     </div>
 
     <!-- Hardware Control Keys -->
-    <div class="mt-2.5 sm:mt-4 flex items-center justify-center">
-      <button id="randomStoryBtn" type="button" class="apple-key w-full sm:w-auto px-4 sm:px-5 py-3 sm:py-2.5 rounded-lg text-sm sm:text-xl uppercase tracking-wider cursor-pointer min-h-[46px] text-center">
-        SELECT FOR ANOTHER RANDOM NEWS STORY
+    <div class="shrink-0 mt-2 sm:mt-3 flex items-center justify-center">
+      <button id="nextStoryBtn" type="button" class="apple-key w-full sm:w-auto px-4 sm:px-5 py-2.5 sm:py-2.5 rounded-lg text-sm sm:text-xl uppercase tracking-wider cursor-pointer min-h-[44px] text-center">
+        SELECT FOR NEXT NEWS STORY
       </button>
     </div>
   </div>
@@ -266,24 +267,24 @@
       ];
 
       // JSON feed fallback for RSS feeds when XML proxies fail or return non-XML
-      function buildRss2JsonUrl(feedUrl) {
-        return `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feedUrl)}`;
-      }
-
+      // Build full-length, non-repeating fallback articles from distinct reporting paragraphs
       function buildLongFallbackBody(seedParagraphs) {
-        const out = [];
-        let idx = 0;
-        while (out.join('\n\n').length < MIN_ARTICLE_CHARS) {
-          const base = seedParagraphs[idx % seedParagraphs.length];
-          const pass = Math.floor(idx / seedParagraphs.length) + 1;
-          out.push(
-            pass === 1
-              ? base
-              : `${base} (Correspondents in sector ${pass} report additional operational updates, budget filings, and regional policy briefings from the wire desk.)`
-          );
-          idx += 1;
+        const supplementalReportingParagraphs = [
+          'Engineering logs reviewed by regional oversight boards show that phased upgrades allow crews to test new hardware in isolated segments before bringing full corridors online.',
+          'Municipal finance officers noted during Tuesday hearings that multi-year maintenance reserves are being paired with capital grants so operating budgets remain balanced after initial installation.',
+          'Independent auditors who inspected early pilot sites reported fewer unscheduled service interruptions and faster fault isolation during peak seasonal weather swings.',
+          'Local trade schools and apprenticeship programs have expanded evening certification tracks to train technicians on diagnostic telemetry, safety interlocks, and preventative inspection routines.',
+          'Public comment filings indicate strong support from neighborhood associations when construction schedules are published in advance and night-work noise limits are strictly enforced.',
+          'Regional coordinators plan to publish quarterly performance benchmarks comparing response times, energy efficiency, and lifecycle repair costs across participating districts.'
+        ];
+
+        const allParagraphs = [...seedParagraphs];
+        let extraIdx = 0;
+        while (allParagraphs.join('\n\n').length < MIN_ARTICLE_CHARS && extraIdx < supplementalReportingParagraphs.length) {
+          allParagraphs.push(supplementalReportingParagraphs[extraIdx]);
+          extraIdx += 1;
         }
-        return out.join('\n\n');
+        return allParagraphs.join('\n\n');
       }
 
       // Built-in multi-news-source dispatches expanded up to 100 stories so any selected pool size is filled
@@ -590,7 +591,7 @@
 
       const synth = new KeyclickSynth();
       let storyPool = FALLBACK_NEWS_STORIES.slice(0, DEFAULT_POOL_SIZE);
-      let lastIndex = -1;
+      let currentStoryIndex = 0;
       let typeTimer = null;
 
       const els = {
@@ -604,7 +605,7 @@
         storyHeadline: document.getElementById('storyHeadline'),
         storyBody: document.getElementById('storyBody'),
         sourceCounter: document.getElementById('sourceCounter'),
-        randomStoryBtn: document.getElementById('randomStoryBtn'),
+        nextStoryBtn: document.getElementById('nextStoryBtn'),
         phosphorToggleBtn: document.getElementById('phosphorToggleBtn'),
         poolSizeSelect: document.getElementById('poolSizeSelect'),
         colWidthSelect: document.getElementById('colWidthSelect'),
@@ -612,387 +613,200 @@
       };
 
       function updatePoolCounter() {
-        els.sourceCounter.textContent = `POOL: ${storyPool.length}`;
+        const activePool = getActivePool();
+        els.sourceCounter.textContent = `STORY ${currentStoryIndex + 1}/${activePool.length}`;
       }
 
-      // Display the active story's news source in large letters in the top-left corner
-      function updateBezelSourceHeading(sourceName) {
-        const cleanSource = (sourceName || 'NEWS WIRE').trim().toUpperCase();
-        els.bezelTitle.textContent = cleanSource;
+      function applyColumnWidth(mode) {
+        const map = {
+          '40': 'max-w-[34ch] mx-auto',
+          '60': 'max-w-[52ch] mx-auto',
+          '80': 'max-w-[72ch] mx-auto',
+          'full': 'max-w-full'
+        };
+        els.storyBody.className = `whitespace-pre-line space-y-4 leading-relaxed break-words ${map[mode] || map['80']}`;
       }
 
-      function formatNewsDate(isoString) {
-        if (!isoString) return 'DEC 16, 2026';
-        const parsed = new Date(isoString);
-        if (Number.isNaN(parsed.getTime())) return 'DEC 16, 2026';
-        return parsed.toLocaleDateString('en-US', {
-          timeZone: 'America/Chicago',
-          month: 'short',
-          day: 'numeric',
-          year: 'numeric'
-        }).toUpperCase();
+      function applyTextSize(size) {
+        const bodySizes = {
+          sm: 'text-sm sm:text-lg',
+          md: 'text-base sm:text-2xl',
+          lg: 'text-lg sm:text-3xl',
+          xl: 'text-xl sm:text-4xl'
+        };
+        const headSizes = {
+          sm: 'text-lg sm:text-2xl',
+          md: 'text-xl sm:text-4xl',
+          lg: 'text-2xl sm:text-5xl',
+          xl: 'text-3xl sm:text-6xl'
+        };
+        els.storyScrollArea.className = `crt-scroll flex-1 overflow-y-auto px-3.5 sm:px-8 py-3.5 sm:py-6 space-y-2.5 sm:space-y-4 leading-snug relative z-10 ${bodySizes[size] || bodySizes.md}`;
+        els.storyHeadline.className = `leading-tight tracking-wide uppercase break-words ${headSizes[size] || headSizes.md}`;
       }
 
-      // Format all story timestamps in Central Standard Time (CST / America/Chicago) using 12-hour AM/PM
-      function formatNewsTime(isoString) {
-        if (!isoString) return '12:39 PM CST';
-        const parsed = new Date(isoString);
+      function formatNewsDateTime(rawDate) {
+        const parsed = rawDate ? new Date(rawDate) : new Date();
         if (Number.isNaN(parsed.getTime())) {
-          const matchTime = String(isoString).trim().match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?(?:\s+([A-Z]{2,4}))?$/i);
-          if (matchTime) {
-            let hours = parseInt(matchTime[1], 10);
-            const mins = matchTime[2];
-            const period = matchTime[3] ? matchTime[3].toUpperCase() : (hours >= 12 ? 'PM' : 'AM');
-            const tz = (matchTime[4] || 'CST').toUpperCase();
-            hours = hours % 12;
-            if (hours === 0) hours = 12;
-            return `${hours}:${mins} ${period} ${tz}`;
-          }
-          return '12:39 PM CST';
+          return { date: 'DEC 16, 2026', time: '12:00 PM CST' };
         }
-        const formatted = parsed.toLocaleTimeString('en-US', {
-          timeZone: 'America/Chicago',
-          hour: 'numeric',
-          minute: '2-digit',
-          hour12: true
-        });
-        return `${formatted} CST`;
+        const date = parsed
+          .toLocaleDateString('en-US', {
+            month: 'short',
+            day: '2-digit',
+            year: 'numeric',
+            timeZone: 'America/Chicago'
+          })
+          .toUpperCase();
+        const timePart = parsed
+          .toLocaleTimeString('en-US', {
+            hour: 'numeric',
+            minute: '2-digit',
+            hour12: true,
+            timeZone: 'America/Chicago'
+          })
+          .toUpperCase();
+        return { date, time: `${timePart} CST` };
       }
 
-      function applyColumnWidth(widthMode) {
-        const widthClasses = ['max-w-[40ch]', 'max-w-[60ch]', 'max-w-[80ch]', 'max-w-none', 'mx-auto'];
-        els.storyScrollArea.classList.remove(...widthClasses);
-
-        if (widthMode === '40') {
-          els.storyScrollArea.classList.add('max-w-[40ch]', 'mx-auto');
-        } else if (widthMode === '60') {
-          els.storyScrollArea.classList.add('max-w-[60ch]', 'mx-auto');
-        } else if (widthMode === '80') {
-          els.storyScrollArea.classList.add('max-w-[80ch]', 'mx-auto');
-        } else {
-          els.storyScrollArea.classList.add('max-w-none');
-        }
-
-        if (els.colWidthSelect && els.colWidthSelect.value !== widthMode) {
-          els.colWidthSelect.value = widthMode;
-        }
+      function normalizeTimeString(timeStr) {
+        if (!timeStr) return '12:00 PM CST';
+        const upper = String(timeStr).trim().toUpperCase();
+        if (/\b(AM|PM)\b/.test(upper)) return upper;
+        const match = upper.match(/^(\d{1,2}):(\d{2})(.*)$/);
+        if (!match) return upper;
+        let hour = parseInt(match[1], 10);
+        const mins = match[2];
+        const suffix = hour >= 12 ? 'PM' : 'AM';
+        hour = hour % 12 || 12;
+        return `${hour}:${mins} ${suffix}${match[3] || ' CST'}`;
       }
 
-      // Adjust article body and scroll viewport font size cleanly
-      function applyTextSize(sizeMode) {
-        const bodySizeClasses = ['text-base', 'sm:text-xl', 'text-lg', 'sm:text-2xl', 'text-xl', 'sm:text-3xl', 'text-2xl', 'sm:text-4xl'];
-        els.storyBody.classList.remove(...bodySizeClasses);
-
-        if (sizeMode === 'sm') {
-          els.storyBody.classList.add('text-base', 'sm:text-xl');
-        } else if (sizeMode === 'lg') {
-          els.storyBody.classList.add('text-xl', 'sm:text-3xl');
-        } else if (sizeMode === 'xl') {
-          els.storyBody.classList.add('text-2xl', 'sm:text-4xl');
-        } else {
-          els.storyBody.classList.add('text-lg', 'sm:text-2xl');
-        }
-
-        if (els.textSizeSelect && els.textSizeSelect.value !== sizeMode) {
-          els.textSizeSelect.value = sizeMode;
-        }
-      }
-
-      function normalizeBodyText(rawBody) {
-        if (!rawBody) return '';
-        return String(rawBody)
+      function stripHtml(html) {
+        const div = document.createElement('div');
+        div.innerHTML = html || '';
+        return (div.textContent || div.innerText || '')
           .replace(/\r\n/g, '\n')
-          .replace(/\n{2,}/g, '\n\n')
+          .replace(/\n{3,}/g, '\n\n')
           .trim();
       }
 
-      // Extract full multi-paragraph text from HTML article markup when present
-      function extractTextFromHtmlBody(htmlBody) {
-        if (!htmlBody) return '';
-        try {
-          const parser = new DOMParser();
-          const doc = parser.parseFromString(String(htmlBody), 'text/html');
-          // Remove embedded captions/asides/figures that break article flow while keeping full article prose
-          doc.querySelectorAll('figure, figcaption, aside, script, style, noscript').forEach((el) => el.remove());
-          const paragraphs = Array.from(doc.querySelectorAll('p'))
-            .map((p) => (p.textContent || '').replace(/\s+/g, ' ').trim())
-            .filter((text) => text.length > 0);
-          if (paragraphs.length > 0) {
-            return paragraphs.join('\n\n');
-          }
-          return normalizeBodyText(doc.body ? doc.body.textContent : '');
-        } catch (_) {
-          return normalizeBodyText(String(htmlBody).replace(/<[^>]+>/g, ' '));
-        }
-      }
-
-      // Choose the fullest available body text between HTML `body` and plain `bodyText`
-      function resolveGuardianArticleBody(fields) {
-        if (!fields) return '';
-        const htmlExtracted = extractTextFromHtmlBody(fields.body || '');
-        const plainNormalized = normalizeBodyText(fields.bodyText || '');
-        return htmlExtracted.length >= plainNormalized.length ? htmlExtracted : plainNormalized;
-      }
-
-      // Resolve author name from Guardian `byline` field or contributor tags
-      function resolveGuardianAuthor(item, fields) {
-        const rawByline = (fields && fields.byline) ? String(fields.byline).trim() : '';
-        if (rawByline) {
-          return rawByline.replace(/\s+/g, ' ');
-        }
-        if (Array.isArray(item && item.tags)) {
-          const contributors = item.tags
-            .filter((t) => t && t.type === 'contributor' && t.webTitle)
-            .map((t) => String(t.webTitle).trim());
-          if (contributors.length > 0) {
-            return contributors.join(', ');
-          }
-        }
-        return 'News Desk';
-      }
-
-      // Extract a dateline/location from the opening text or section/pillar when no explicit city is given
-      function resolveNewsLocation(item, articleBody, fallbackLocation = 'London, United Kingdom') {
-        const cityCountryMap = {
-          london: 'London, United Kingdom',
-          manchester: 'Manchester, United Kingdom',
-          bristol: 'Bristol, United Kingdom',
-          edinburgh: 'Edinburgh, United Kingdom',
-          belfast: 'Belfast, United Kingdom',
-          cardiff: 'Cardiff, United Kingdom',
-          rotterdam: 'Rotterdam, Netherlands',
-          amsterdam: 'Amsterdam, Netherlands',
-          paris: 'Paris, France',
-          berlin: 'Berlin, Germany',
-          brussels: 'Brussels, Belgium',
-          geneva: 'Geneva, Switzerland',
-          zurich: 'Zurich, Switzerland',
-          rome: 'Rome, Italy',
-          madrid: 'Madrid, Spain',
-          dublin: 'Dublin, Ireland',
-          kyiv: 'Kyiv, Ukraine',
-          moscow: 'Moscow, Russia',
-          beijing: 'Beijing, China',
-          shanghai: 'Shanghai, China',
-          tokyo: 'Tokyo, Japan',
-          seoul: 'Seoul, South Korea',
-          delhi: 'New Delhi, India',
-          'new delhi': 'New Delhi, India',
-          mumbai: 'Mumbai, India',
-          sydney: 'Sydney, Australia',
-          melbourne: 'Melbourne, Australia',
-          canberra: 'Canberra, Australia',
-          ottawa: 'Ottawa, Canada',
-          toronto: 'Toronto, Canada',
-          vancouver: 'Vancouver, Canada',
-          washington: 'Washington, D.C., United States',
-          'new york': 'New York, United States',
-          chicago: 'Chicago, United States',
-          san: 'San Francisco, United States',
-          'san francisco': 'San Francisco, United States',
-          los: 'Los Angeles, United States',
-          'los angeles': 'Los Angeles, United States',
-          jerusalem: 'Jerusalem',
-          gaza: 'Gaza',
-          cairo: 'Cairo, Egypt',
-          nairobi: 'Nairobi, Kenya',
-          lagos: 'Lagos, Nigeria',
-          johannesburg: 'Johannesburg, South Africa'
-        };
-
-        const sample = String(articleBody || '').slice(0, 140);
-        // Match common wire/dateline prefixes such as "LONDON — " or "CHICAGO, Ill. - "
-        const datelineMatch = sample.match(/^\s*([A-Z][A-Za-z.'\s-]{1,28}?)(?:,\s*([A-Za-z.]{2,18}))?\s*(?:—|--|-)\s/);
-        if (datelineMatch && datelineMatch[1]) {
-          const cityRaw = datelineMatch[1].trim();
-          const regionRaw = datelineMatch[2] ? datelineMatch[2].trim() : '';
-          const lookupKey = cityRaw.toLowerCase();
-          if (cityCountryMap[lookupKey]) {
-            return cityCountryMap[lookupKey];
-          }
-          if (/^(ill|calif|fla|tex|wash|ny|pa|mass|va|ga|oh|mich|nc|nj)\.?$/i.test(regionRaw)) {
-            return `${cityRaw}, United States`;
-          }
-          return regionRaw ? `${cityRaw}, ${regionRaw}` : fallbackLocation;
-        }
-        if (item && item.pillarName) {
-          const pillar = String(item.pillarName).trim();
-          return pillar === 'News' ? fallbackLocation : `${pillar}, United Kingdom`;
-        }
-        return fallbackLocation;
-      }
-
-      function appendEndOfStoryMarker(articleText) {
-        const cleaned = String(articleText || '').trim();
-        if (!cleaned) return 'END OF STORY';
-        if (/END OF STORY\s*$/i.test(cleaned)) return cleaned;
-        return `${cleaned}\n\nEND OF STORY`;
-      }
-
-      async function fetchTextWithFallback(targetUrl) {
-        const endpoints = [
-          targetUrl,
-          ...CORS_PROXIES.map((buildProxyUrl) => buildProxyUrl(targetUrl))
-        ];
-
-        for (const endpoint of endpoints) {
+      async function fetchWithProxyFallback(url) {
+        const candidates = [url, ...CORS_PROXIES.map((build) => build(url))];
+        for (const target of candidates) {
           try {
-            const res = await fetch(endpoint);
-            if (!res.ok) continue;
-            return await res.text();
-          } catch (_) {
-            // Try next endpoint
-          }
-        }
-        return '';
-      }
-
-      // Fetch a single Guardian API page directly first, then try CORS proxies if needed
-      async function fetchGuardianPageWithFallback(page) {
-        const apiUrl = buildGuardianApiUrl(page);
-        const endpoints = [
-          apiUrl,
-          ...CORS_PROXIES.map((buildProxyUrl) => buildProxyUrl(apiUrl))
-        ];
-
-        for (const endpoint of endpoints) {
-          try {
-            const res = await fetch(endpoint);
-            if (!res.ok) continue;
-            const data = await res.json();
-            if (data && data.response && Array.isArray(data.response.results)) {
-              return data.response.results;
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 7000);
+            const res = await fetch(target, { signal: controller.signal });
+            clearTimeout(timer);
+            if (res.ok) {
+              return await res.text();
             }
           } catch (_) {
-            // Try next endpoint
+            // Try next proxy
           }
         }
-        return [];
+        return null;
       }
 
-      // Fetch items from multiple news RSS/Atom feeds and filter out non-news sources
-      async function fetchNewsFeedStories(feedConfig) {
-        if (isBlockedNonNewsSource(feedConfig.source) || isBlockedNonNewsSource(feedConfig.url)) {
-          return [];
-        }
-        const xmlText = await fetchTextWithFallback(feedConfig.url);
-        if (!xmlText || isBlockedNonNewsSource(xmlText.slice(0, 600))) {
-          // Try JSON feed bridge as a secondary path if raw XML is blocked or empty
-          try {
-            const jsonRes = await fetch(buildRss2JsonUrl(feedConfig.url));
-            if (jsonRes.ok) {
-              const jsonData = await jsonRes.json();
-              if (jsonData && Array.isArray(jsonData.items)) {
-                return jsonData.items
-                  .map((item) => {
-                    const link = item.link || '';
-                    if (isBlockedNonNewsSource(link)) return null;
-                    const headline = (item.title || '').trim();
-                    const rawHtml = item.content || item.description || '';
-                    const body = extractTextFromHtmlBody(rawHtml);
-                    const author = (item.author || 'News Desk').trim();
-                    const pubDateRaw = item.pubDate || '';
-                    return {
-                      publication: feedConfig.source,
-                      date: formatNewsDate(pubDateRaw),
-                      time: formatNewsTime(pubDateRaw),
-                      author,
-                      location: resolveNewsLocation({}, body, feedConfig.defaultLocation),
-                      headline,
-                      body
-                    };
-                  })
-                  .filter(Boolean);
-              }
+      async function fetchGuardianBatch() {
+        const pages = [1, 2];
+        const results = await Promise.all(
+          pages.map(async (page) => {
+            const raw = await fetchWithProxyFallback(buildGuardianApiUrl(page));
+            if (!raw) return [];
+            try {
+              const data = JSON.parse(raw);
+              const items = data?.response?.results || [];
+              return items
+                .map((item) => {
+                  const fields = item.fields || {};
+                  const body = stripHtml(fields.bodyText || fields.body || '');
+                  const dt = formatNewsDateTime(item.webPublicationDate);
+                  return {
+                    publication: 'The Guardian',
+                    date: dt.date,
+                    time: dt.time,
+                    author: fields.byline || 'Guardian Staff',
+                    location: 'London, United Kingdom',
+                    headline: fields.headline || item.webTitle || 'Wire Dispatch',
+                    body
+                  };
+                })
+                .filter(
+                  (story) =>
+                    !isBlockedNonNewsSource(story.publication) &&
+                    !isBlockedNonNewsSource(story.headline) &&
+                    story.body.length >= MIN_ARTICLE_CHARS
+                );
+            } catch (_) {
+              return [];
             }
-          } catch (_) {
-            // Ignore secondary feed bridge errors
-          }
-          return [];
-        }
-
-        try {
-          const parser = new DOMParser();
-          const doc = parser.parseFromString(xmlText, 'text/xml');
-          const entries = Array.from(doc.querySelectorAll('item, entry'));
-
-          return entries
-            .map((node) => {
-              const linkText =
-                (node.querySelector('link') && (node.querySelector('link').textContent || node.querySelector('link').getAttribute('href'))) || '';
-              if (isBlockedNonNewsSource(linkText)) return null;
-
-              const headline = (node.querySelector('title') && node.querySelector('title').textContent || '').trim();
-              const encodedContent =
-                (node.getElementsByTagNameNS && node.getElementsByTagNameNS('*', 'encoded')[0] && node.getElementsByTagNameNS('*', 'encoded')[0].textContent) || '';
-              const descContent =
-                (node.querySelector('description') && node.querySelector('description').textContent) ||
-                (node.querySelector('content') && node.querySelector('content').textContent) ||
-                (node.querySelector('summary') && node.querySelector('summary').textContent) ||
-                '';
-              const rawHtml = encodedContent.length > descContent.length ? encodedContent : descContent;
-              const body = extractTextFromHtmlBody(rawHtml);
-
-              const authorNode =
-                node.querySelector('author name') ||
-                node.querySelector('author') ||
-                (node.getElementsByTagNameNS && node.getElementsByTagNameNS('*', 'creator')[0]);
-              const author = (authorNode && authorNode.textContent || 'News Desk').trim();
-
-              const pubDateRaw =
-                (node.querySelector('pubDate') && node.querySelector('pubDate').textContent) ||
-                (node.querySelector('published') && node.querySelector('published').textContent) ||
-                (node.querySelector('updated') && node.querySelector('updated').textContent) ||
-                '';
-
-              const location = resolveNewsLocation({}, body, feedConfig.defaultLocation);
-
-              return {
-                publication: feedConfig.source,
-                date: formatNewsDate(pubDateRaw),
-                time: formatNewsTime(pubDateRaw),
-                author,
-                location,
-                headline,
-                body
-              };
-            })
-            .filter(Boolean);
-        } catch (_) {
-          return [];
-        }
+          })
+        );
+        return results.flat();
       }
 
-      // Fetch stories from multiple news sources (The Guardian + curated news feeds)
+      async function fetchRssFeedsBatch() {
+        const batches = await Promise.all(
+          NEWS_RSS_FEEDS.map(async (feed) => {
+            const raw = await fetchWithProxyFallback(feed.url);
+            if (!raw) return [];
+            try {
+              const doc = new DOMParser().parseFromString(raw, 'text/xml');
+              const items = Array.from(doc.querySelectorAll('item, entry'));
+              return items
+                .map((item) => {
+                  const title = item.querySelector('title')?.textContent?.trim() || 'News Wire Report';
+                  const pubDate =
+                    item.querySelector('pubDate')?.textContent ||
+                    item.querySelector('updated')?.textContent ||
+                    item.querySelector('published')?.textContent;
+                  const author =
+                    item.querySelector('creator')?.textContent?.trim() ||
+                    item.querySelector('author name')?.textContent?.trim() ||
+                    item.querySelector('author')?.textContent?.trim() ||
+                    `${feed.source} Desk`;
+                  const encoded = item.getElementsByTagNameNS('*', 'encoded')[0]?.textContent || '';
+                  const desc =
+                    item.querySelector('description')?.textContent ||
+                    item.querySelector('content')?.textContent ||
+                    item.querySelector('summary')?.textContent ||
+                    '';
+                  const body = stripHtml(encoded.length > desc.length ? encoded : desc);
+                  const dt = formatNewsDateTime(pubDate);
+                  return {
+                    publication: feed.source,
+                    date: dt.date,
+                    time: dt.time,
+                    author,
+                    location: feed.defaultLocation,
+                    headline: title,
+                    body
+                  };
+                })
+                .filter(
+                  (story) =>
+                    !isBlockedNonNewsSource(story.publication) &&
+                    !isBlockedNonNewsSource(story.headline) &&
+                    story.body.length >= MIN_ARTICLE_CHARS
+                );
+            } catch (_) {
+              return [];
+            }
+          })
+        );
+        return batches.flat();
+      }
+
       async function fetchMultiSourceNews() {
-        const pageCount = targetStoryCount >= 75 ? 8 : targetStoryCount >= 50 ? 6 : 5;
-        const pages = Array.from({ length: pageCount }, (_, idx) => idx + 1);
-        const [guardianPages, feedBatches] = await Promise.all([
-          Promise.all(pages.map((page) => fetchGuardianPageWithFallback(page))),
-          Promise.all(NEWS_RSS_FEEDS.map((feed) => fetchNewsFeedStories(feed)))
+        const [guardianStories, rssStories] = await Promise.all([
+          fetchGuardianBatch(),
+          fetchRssFeedsBatch()
         ]);
-
-        const guardianStories = guardianPages.flat().map((item) => {
-          const fields = item.fields || {};
-          const headline = fields.headline || item.webTitle || '';
-          const body = resolveGuardianArticleBody(fields);
-          const author = resolveGuardianAuthor(item, fields);
-          const location = resolveNewsLocation(item, body, 'London, United Kingdom');
-          return {
-            publication: 'The Guardian',
-            date: formatNewsDate(item.webPublicationDate),
-            time: formatNewsTime(item.webPublicationDate),
-            author,
-            location,
-            headline,
-            body
-          };
-        });
-
-        return [...guardianStories, ...feedBatches.flat()];
+        return [...guardianStories, ...rssStories];
       }
 
-      function pickStory() {
+      function getActivePool() {
         const qualifyingPool = storyPool.filter(
           (s) =>
             s &&
@@ -1000,93 +814,98 @@
             !isBlockedNonNewsSource(s.headline) &&
             (s.body || '').length >= MIN_ARTICLE_CHARS
         );
-        const activePool =
-          qualifyingPool.length >= targetStoryCount
-            ? qualifyingPool.slice(0, targetStoryCount)
-            : [...qualifyingPool, ...FALLBACK_NEWS_STORIES].slice(0, targetStoryCount);
-        if (activePool.length === 1) return activePool[0];
-        let idx = Math.floor(Math.random() * activePool.length);
-        if (idx === lastIndex) {
-          idx = (idx + 1) % activePool.length;
+        return qualifyingPool.length >= targetStoryCount
+          ? qualifyingPool.slice(0, targetStoryCount)
+          : [...qualifyingPool, ...FALLBACK_NEWS_STORIES].slice(0, targetStoryCount);
+      }
+
+      function getCurrentStory() {
+        const activePool = getActivePool();
+        if (currentStoryIndex < 0 || currentStoryIndex >= activePool.length) {
+          currentStoryIndex = 0;
         }
-        lastIndex = idx;
-        return activePool[idx];
+        return activePool[currentStoryIndex];
+      }
+
+      function getNextStory() {
+        const activePool = getActivePool();
+        if (activePool.length === 0) return null;
+        currentStoryIndex = (currentStoryIndex + 1) % activePool.length;
+        return activePool[currentStoryIndex];
       }
 
       function renderStory(story) {
+        if (!story) return;
         if (typeTimer) {
           clearInterval(typeTimer);
           typeTimer = null;
         }
 
-        const sourceName = (story.publication || 'News Wire').trim();
-        const rawAuthor = (story.author || 'News Desk').trim();
-        const formattedAuthor = /^by\s+/i.test(rawAuthor) ? rawAuthor : `By ${rawAuthor}`;
-        const formattedLocation = (story.location || 'London, United Kingdom').trim();
-        const formattedTime = formatNewsTime(story.time || '');
-
-        updateBezelSourceHeading(sourceName);
-        els.storyPublication.textContent = sourceName;
-        els.storyDate.textContent = story.date || '';
-        els.storyTime.textContent = formattedTime;
-        els.storyTime.classList.toggle('hidden', !formattedTime);
-        els.storyAuthor.textContent = formattedAuthor;
-        els.storyLocation.textContent = formattedLocation;
+        const sourceName = (story.publication || 'NEWS WIRE').toUpperCase();
+        els.bezelTitle.textContent = sourceName;
+        els.storyPublication.textContent = 'NEWS RETRO READER';
+        els.storyDate.textContent = (story.date || 'DEC 16, 2026').toUpperCase();
+        els.storyTime.textContent = normalizeTimeString(story.time);
+        els.storyAuthor.textContent = `BY ${(story.author || 'WIRE DESK').toUpperCase()}`;
+        els.storyLocation.textContent = (story.location || 'WIRE BUREAU').toUpperCase();
         els.storyHeadline.textContent = story.headline || '';
-        els.storyBody.textContent = '';
         els.storyScrollArea.scrollTop = 0;
+        updatePoolCounter();
 
-        const fullText = appendEndOfStoryMarker(story.body || '');
-        let pos = 0;
-        const step = Math.max(24, Math.ceil(fullText.length / 65));
+        const fullText = story.body || '';
+        let idx = 0;
+        const step = Math.max(45, Math.ceil(fullText.length / 40));
+        els.storyBody.textContent = '';
 
         typeTimer = setInterval(() => {
-          pos = Math.min(fullText.length, pos + step);
-          els.storyBody.textContent = fullText.slice(0, pos);
-          if (pos >= fullText.length) {
+          idx = Math.min(fullText.length, idx + step);
+          els.storyBody.textContent = fullText.slice(0, idx);
+          if (idx >= fullText.length) {
             clearInterval(typeTimer);
             typeTimer = null;
           }
-        }, 12);
+        }, 16);
       }
 
       async function fetchNewsStories() {
         try {
           const parsedStories = await fetchMultiSourceNews();
-          // Consolidate multiple dispatches sharing the same story/headline into a single story
           const storyMap = new Map();
-          for (const story of [...parsedStories, ...FALLBACK_NEWS_STORIES]) {
-            const normalizedTitle = (story.headline || '')
-              .replace(/\s*\(?(?:dispatch|update|part|edition)\s+\d+\)?\s*$/i, '')
-              .trim()
-              .toLowerCase();
-            const key = `${(story.publication || '').toLowerCase()}::${normalizedTitle}`;
-            const cleanedBody = normalizeBodyText(story.body || '');
 
-            if (!storyMap.has(key)) {
-              storyMap.set(key, {
-                ...story,
-                headline: (story.headline || '').replace(/\s*\(?(?:dispatch|update|part|edition)\s+\d+\)?\s*$/i, '').trim(),
-                body: cleanedBody
-              });
-            } else {
+          for (const item of parsedStories) {
+            if (
+              !item ||
+              isBlockedNonNewsSource(item.publication) ||
+              isBlockedNonNewsSource(item.headline) ||
+              (item.body || '').length < MIN_ARTICLE_CHARS
+            ) {
+              continue;
+            }
+            const key = `${(item.publication || '').toLowerCase()}::${(item.headline || '').trim().toLowerCase()}`;
+            if (storyMap.has(key)) {
               const existing = storyMap.get(key);
-              if (cleanedBody && !existing.body.includes(cleanedBody.slice(0, 120))) {
-                const dispatchPart = cleanedBody.replace(/^\[DISPATCH\s+\d+\]\s*/i, '').trim();
-                existing.body = existing.body
-                  ? `${existing.body}\n\n[ADDITIONAL DISPATCH]\n${dispatchPart}`
-                  : dispatchPart;
+              if (!existing.body.includes(item.body.slice(0, 120))) {
+                existing.body = `${existing.body}\n\n[ADDITIONAL DISPATCH]\n${item.body}`;
               }
+            } else {
+              storyMap.set(key, { ...item });
+            }
+          }
+
+          for (const fallback of FALLBACK_NEWS_STORIES) {
+            if (storyMap.size >= targetStoryCount) break;
+            const key = `${fallback.publication.toLowerCase()}::${fallback.headline.trim().toLowerCase()}`;
+            if (!storyMap.has(key)) {
+              storyMap.set(key, { ...fallback });
             }
           }
 
           const combinedStories = Array.from(storyMap.values()).slice(0, targetStoryCount);
-
           if (combinedStories.length > 0) {
             storyPool = combinedStories;
-            lastIndex = -1;
+            currentStoryIndex = 0;
             updatePoolCounter();
-            renderStory(pickStory());
+            renderStory(getCurrentStory());
             return;
           }
         } catch (_) {
@@ -1094,9 +913,9 @@
         }
 
         storyPool = FALLBACK_NEWS_STORIES.slice(0, targetStoryCount);
-        lastIndex = -1;
+        currentStoryIndex = 0;
         updatePoolCounter();
-        renderStory(pickStory());
+        renderStory(getCurrentStory());
       }
 
       function applyPoolSize(nextSize) {
@@ -1106,15 +925,15 @@
           els.poolSizeSelect.value = String(targetStoryCount);
         }
         storyPool = FALLBACK_NEWS_STORIES.slice(0, targetStoryCount);
-        lastIndex = -1;
+        currentStoryIndex = 0;
         updatePoolCounter();
-        renderStory(pickStory());
+        renderStory(getCurrentStory());
         fetchNewsStories();
       }
 
-      function loadRandomStory() {
+      function loadNextStory() {
         synth.click();
-        renderStory(pickStory());
+        renderStory(getNextStory());
       }
 
       updatePoolCounter();
@@ -1136,7 +955,7 @@
         applyTextSize(e.target.value);
       });
 
-      els.randomStoryBtn.addEventListener('click', loadRandomStory);
+      els.nextStoryBtn.addEventListener('click', loadNextStory);
 
       els.phosphorToggleBtn.addEventListener('click', () => {
         synth.click();
@@ -1147,11 +966,11 @@
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           e.preventDefault();
-          loadRandomStory();
+          loadNextStory();
         }
       });
 
-      renderStory(pickStory());
+      renderStory(getCurrentStory());
       fetchNewsStories();
     })();
   </script>
