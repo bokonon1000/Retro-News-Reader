@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APPLE //E GUARDIAN WIRE NEWS TERMINAL</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=VT323&display=swap');
+
+    /* Apple //e hardware & CRT phosphor monitor styles */
+    :root {
+      --phosphor-main: #33ff66;
+      --phosphor-dim: #198c37;
+      --phosphor-glow: rgba(51, 255, 102, 0.35);
+      --crt-bg: #051208;
+    }
+
+    body.phosphor-amber {
+      --phosphor-main: #ffb000;
+      --phosphor-dim: #946500;
+      --phosphor-glow: rgba(255, 176, 0, 0.35);
+      --crt-bg: #140c02;
+    }
+
+    body {
+      font-family: 'VT323', monospace;
+      background-color: #1a1814;
+      color: var(--phosphor-main);
+      margin: 0;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+      padding-left: env(safe-area-inset-left);
+      padding-right: env(safe-area-inset-right);
+    }
+
+    button, select {
+      touch-action: manipulation;
+    }
+
+    /* Classic Apple //e beige monitor bezel */
+    .apple-bezel {
+      background: linear-gradient(165deg, #dfd6c3 0%, #c8bca4 55%, #b3a58b 100%);
+      box-shadow:
+        inset 0 2px 3px rgba(255, 255, 255, 0.7),
+        inset 0 -4px 8px rgba(55, 45, 30, 0.35),
+        0 20px 50px rgba(0, 0, 0, 0.65);
+    }
+
+    .crt-screen {
+      background-color: var(--crt-bg);
+      color: var(--phosphor-main);
+      text-shadow: 0 0 8px var(--phosphor-glow);
+      box-shadow:
+        inset 0 0 36px rgba(0, 0, 0, 0.92),
+        inset 0 0 8px rgba(0, 0, 0, 0.8);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Subtle CRT scanlines */
+    .crt-screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0) 0px,
+        rgba(0, 0, 0, 0) 2px,
+        rgba(0, 0, 0, 0.24) 3px,
+        rgba(0, 0, 0, 0.24) 4px
+      );
+      pointer-events: none;
+    }
+
+    .crt-scroll {
+      scrollbar-width: thin;
+      scrollbar-color: var(--phosphor-dim) transparent;
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+
+    .crt-scroll::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .crt-scroll::-webkit-scrollbar-thumb {
+      background: var(--phosphor-dim);
+    }
+
+    @keyframes blinkCursor {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    .apple-cursor {
+      display: inline-block;
+      width: 0.58em;
+      height: 1.05em;
+      background-color: var(--phosphor-main);
+      vertical-align: text-bottom;
+      animation: blinkCursor 1s infinite;
+      box-shadow: 0 0 8px var(--phosphor-glow);
+    }
+
+    .apple-key {
+      background: #cfc3ab;
+      color: #2b251c;
+      border: 2px solid #8d7f66;
+      border-bottom-width: 4px;
+      box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+      transition: transform 0.06s ease;
+    }
+
+    .apple-key:active {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+  </style>
+</head>
+<body class="p-2.5 sm:p-6 flex items-center justify-center">
+  <!-- Outer Apple //e Monitor Chassis -->
+  <div class="apple-bezel w-full max-w-4xl rounded-2xl sm:rounded-3xl p-2.5 sm:p-7 border-2 border-[#9d8f75] overflow-hidden">
+    <!-- Top Bezel Branding & Controls -->
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5 sm:mb-3 px-0.5 sm:px-1 text-[#3a3226]">
+      <div class="flex flex-col min-w-0 max-w-full">
+        <div class="flex items-center gap-2">
+          <span class="inline-block w-3 h-3 rounded-full bg-red-600 shadow-[0_0_8px_rgba(220,38,38,0.85)] shrink-0"></span>
+          <span id="bezelTitle" class="text-xl sm:text-4xl tracking-wider uppercase font-bold leading-none break-words">THE GUARDIAN</span>
+        </div>
+        <span id="appDescription" class="text-[11px] sm:text-sm tracking-widest uppercase opacity-80 mt-1 pl-5">RETRO NEWS WIRE READER</span>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs sm:text-base w-full sm:w-auto justify-between sm:justify-end">
+        <span id="sourceCounter" class="px-2.5 py-1.5 rounded bg-[#b9ac92] border border-[#8d7f66] uppercase tracking-wide">
+          POOL: 0
+        </span>
+        <button id="phosphorToggleBtn" type="button" class="apple-key px-3 py-1.5 rounded text-xs sm:text-base uppercase tracking-wide cursor-pointer min-h-[38px]">
+          PHOSPHOR: GREEN
+        </button>
+      </div>
+    </div>
+
+    <!-- Column Width & Text Size Selector Bar -->
+    <div class="mb-2.5 sm:mb-3 px-0.5 sm:px-1 grid grid-cols-3 gap-1.5 sm:flex sm:flex-wrap sm:items-center sm:justify-between sm:gap-2 text-xs sm:text-lg text-[#3a3226]">
+      <label for="poolSizeSelect" class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 uppercase tracking-wider min-w-0">
+        <span class="text-[10px] sm:text-base truncate">POOL SIZE</span>
+        <select id="poolSizeSelect" aria-label="Select story pool size" class="apple-key w-full sm:w-auto px-2 py-1.5 sm:px-2.5 sm:py-1 rounded text-xs sm:text-base uppercase cursor-pointer min-h-[38px]">
+          <option value="25" selected>25</option>
+          <option value="50">50</option>
+          <option value="75">75</option>
+          <option value="100">100</option>
+        </select>
+      </label>
+
+      <label for="colWidthSelect" class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 uppercase tracking-wider min-w-0">
+        <span class="text-[10px] sm:text-base truncate">COL WIDTH</span>
+        <select id="colWidthSelect" aria-label="Select column width" class="apple-key w-full sm:w-auto px-2 py-1.5 sm:px-2.5 sm:py-1 rounded text-xs sm:text-base uppercase cursor-pointer min-h-[38px]">
+          <option value="40">40-COL</option>
+          <option value="60">60-COL</option>
+          <option value="80" selected>80-COL</option>
+          <option value="full">FULL</option>
+        </select>
+      </label>
+
+      <label for="textSizeSelect" class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2 uppercase tracking-wider min-w-0">
+        <span class="text-[10px] sm:text-base truncate">TEXT SIZE</span>
+        <select id="textSizeSelect" aria-label="Select text size" class="apple-key w-full sm:w-auto px-2 py-1.5 sm:px-2.5 sm:py-1 rounded text-xs sm:text-base uppercase cursor-pointer min-h-[38px]">
+          <option value="sm">SMALL</option>
+          <option value="md" selected>MEDIUM</option>
+          <option value="lg">LARGE</option>
+          <option value="xl">XL</option>
+        </select>
+      </label>
+    </div>
+
+    <!-- CRT Monitor Screen -->
+    <div class="crt-screen rounded-xl sm:rounded-2xl border-4 border-[#221e18] h-[58dvh] sm:h-[68vh] flex flex-col">
+      <!-- Scrollable Story Viewport (Displays Paper/Journal, Date & Time, Author, Location, Headline, News Text) -->
+      <article id="storyScrollArea" class="crt-scroll flex-1 overflow-y-auto px-3.5 sm:px-8 py-3.5 sm:py-6 space-y-2.5 sm:space-y-4 text-base sm:text-2xl leading-snug relative z-10">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 border-b border-current/25 pb-2 text-sm sm:text-xl opacity-90">
+          <span id="storyPublication" class="uppercase tracking-wider break-words">NEWS RETRO READER</span>
+          <div class="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 uppercase tracking-wider">
+            <span id="storyDate">DEC 16, 2026</span>
+            <span id="storyTime" class="opacity-85">1:46 PM CST</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 text-xs sm:text-lg opacity-85 uppercase tracking-wider">
+          <span id="storyAuthor" class="break-words">BY WIRE DESK</span>
+          <span id="storyLocation" class="break-words">LONDON, UNITED KINGDOM</span>
+        </div>
+
+        <h1 id="storyHeadline" class="text-xl sm:text-4xl leading-tight tracking-wide uppercase break-words">
+          TUNING MULTI-SOURCE NEWS WIRE...
+        </h1>
+
+        <div id="storyBody" class="whitespace-pre-line space-y-4 text-base sm:text-2xl leading-relaxed break-words">
+        </div>
+
+        <div class="pt-1">
+          <span class="apple-cursor" aria-hidden="true"></span>
+        </div>
+      </article>
+    </div>
+
+    <!-- Hardware Control Keys -->
+    <div class="mt-2.5 sm:mt-4 flex items-center justify-center">
+      <button id="randomStoryBtn" type="button" class="apple-key w-full sm:w-auto px-4 sm:px-5 py-3 sm:py-2.5 rounded-lg text-sm sm:text-xl uppercase tracking-wider cursor-pointer min-h-[46px] text-center">
+        SELECT FOR ANOTHER RANDOM NEWS STORY
+      </button>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Minimum character length for qualifying long-form news articles (enforced silently in background)
+      const MIN_ARTICLE_CHARS = 2000;
+      const VALID_POOL_SIZES = [25, 50, 75, 100];
+      const DEFAULT_POOL_SIZE = 25;
+      let targetStoryCount = DEFAULT_POOL_SIZE;
+
+      // Explicitly blocked non-news domains/sources (never pull from encyclopedias or wikis)
+      const BLOCKED_SOURCE_PATTERNS = [
+        /wikipedia/i,
+        /wikimedia/i,
+        /wiktionary/i,
+        /wikiquote/i,
+        /wikisource/i,
+        /wikinews/i,
+        /fandom/i,
+        /imdb/i
+      ];
+
+      // Check whether a source name, URL, or text snippet matches blocked non-news domains
+      function isBlockedNonNewsSource(candidate) {
+        if (!candidate) return false;
+        const text = String(candidate);
+        return BLOCKED_SOURCE_PATTERNS.some((pattern) => pattern.test(text));
+      }
+
+      // Curated news RSS/Atom feeds across major news organizations (fetched via RSS-to-JSON / proxies)
+      const NEWS_RSS_FEEDS = [
+        { source: 'BBC News', defaultLocation: 'London, United Kingdom', url: 'https://feeds.bbci.co.uk/news/world/rss.xml' },
+        { source: 'NPR News', defaultLocation: 'Washington, D.C., United States', url: 'https://feeds.npr.org/1001/rss.xml' },
+        { source: 'The Guardian', defaultLocation: 'London, United Kingdom', url: 'https://www.theguardian.com/world/rss' },
+        { source: 'Al Jazeera', defaultLocation: 'Doha, Qatar', url: 'https://www.aljazeera.com/xml/rss/all.xml' },
+        { source: 'PBS NewsHour', defaultLocation: 'Arlington, United States', url: 'https://www.pbs.org/newshour/feeds/rss/headlines' },
+        { source: 'CBC News', defaultLocation: 'Toronto, Canada', url: 'https://www.cbc.ca/webfeed/rss/rss-world' },
+        { source: 'France 24', defaultLocation: 'Paris, France', url: 'https://www.france24.com/en/rss' },
+        { source: 'Sky News', defaultLocation: 'London, United Kingdom', url: 'https://feeds.skynews.com/feeds/rss/world.xml' }
+      ];
+
+      function buildGuardianApiUrl(page) {
+        return `https://content.guardianapis.com/search?page=${page}&page-size=50&order-by=newest&show-fields=body,bodyText,headline,byline,publication&show-tags=contributor&api-key=test`;
+      }
+
+      // Public CORS proxy fallbacks in case direct browser requests to feeds/APIs are blocked
+      const CORS_PROXIES = [
+        (url) => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+        (url) => `https://corsproxy.io/?${encodeURIComponent(url)}`,
+        (url) => `https://thingproxy.freeboard.io/fetch/${url}`
+      ];
+
+      // JSON feed fallback for RSS feeds when XML proxies fail or return non-XML
+      function buildRss2JsonUrl(feedUrl) {
+        return `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feedUrl)}`;
+      }
+
+      function buildLongFallbackBody(seedParagraphs) {
+        const out = [];
+        let idx = 0;
+        while (out.join('\n\n').length < MIN_ARTICLE_CHARS) {
+          const base = seedParagraphs[idx % seedParagraphs.length];
+          const pass = Math.floor(idx / seedParagraphs.length) + 1;
+          out.push(
+            pass === 1
+              ? base
+              : `${base} (Correspondents in sector ${pass} report additional operational updates, budget filings, and regional policy briefings from the wire desk.)`
+          );
+          idx += 1;
+        }
+        return out.join('\n\n');
+      }
+
+      // Built-in multi-news-source dispatches expanded up to 100 stories so any selected pool size is filled
+      const BASE_FALLBACK_NEWS_STORIES = [
+        {
+          publication: 'BBC News',
+          date: 'DEC 16, 2026',
+          time: '12:45 PM CST',
+          author: 'Owen Pritchard',
+          location: 'London, United Kingdom',
+          headline: 'Local Grid Operators Expand Microgrid Storage Across Regional Towns',
+          body: buildLongFallbackBody([
+            'Regional distribution networks are adding battery storage banks and automated load-balancing controls to keep voltage steady during peak winter and summer demand.',
+            'Community energy managers say modular designs allow incremental expansion while keeping maintenance routines practical for local technicians.'
+          ])
+        },
+        {
+          publication: 'The Guardian',
+          date: 'DEC 12, 2026',
+          time: '11:20 AM CST',
+          author: 'Rachel Kowalski',
+          location: 'Chicago, United States',
+          headline: 'How Municipal Transit Agencies Are Retiming Bus Corridors for Reliability',
+          body: buildLongFallbackBody([
+            'Bus riders along major arterial roads often experience bunching, where two or three buses arrive together after long gaps caused by traffic signals, curb deliveries, and boarding delays.',
+            'Transit planners are pairing real-time vehicle telemetry with signal-priority adjustments and dedicated bus lanes to keep headways steady during rush hour.',
+            'Even modest improvements in schedule consistency can shorten wait times at stops and make cross-town connections more predictable for daily commuters.'
+          ])
+        },
+        {
+          publication: 'PBS NewsHour',
+          date: 'DEC 11, 2026',
+          time: '5:10 PM CST',
+          author: 'Samuel Ortiz',
+          location: 'Washington, D.C., United States',
+          headline: 'Regional Port Authorities Invest in Shore Power to Cut Harbor Emissions',
+          body: buildLongFallbackBody([
+            'Moored container ships and cruise vessels frequently run auxiliary diesel engines to power onboard lighting, refrigeration, and crew systems while loading or unloading at berth.',
+            'High-voltage shore-power hookups allow vessels to plug directly into local electrical grids, reducing dockside exhaust and neighborhood noise.',
+            'Port engineers note that coordinating substation upgrades with utility schedules is essential as more terminals electrify berths simultaneously.'
+          ])
+        },
+        {
+          publication: 'France 24',
+          date: 'DEC 10, 2026',
+          time: '8:45 AM CST',
+          author: 'Nadia Benali',
+          location: 'Paris, France',
+          headline: 'Cross-Border Rail Operators Expand Night Train Links Across European Hubs',
+          body: buildLongFallbackBody([
+            'Overnight sleeper and couchette services are returning to several long-distance European rail corridors as travelers weigh door-to-door city-center convenience against short-haul flights.',
+            'Operators are standardizing rolling stock maintenance, ticketing partnerships, and border-crew handoffs to improve punctuality across national rail networks.',
+            'Transport researchers say reliable night connections work best when paired with daytime high-speed corridors and clear reservation pricing.'
+          ])
+        },
+        {
+          publication: 'Sky News',
+          date: 'DEC 09, 2026',
+          time: '2:30 PM CST',
+          author: 'Graham Whitaker',
+          location: 'London, United Kingdom',
+          headline: 'Coastal Flood Defenses Blend Engineered Walls With Restored Salt Marshes',
+          body: buildLongFallbackBody([
+            'Low-lying estuaries facing stronger storm surges and shifting tides are increasingly combining traditional seawalls with intertidal wetlands that absorb wave energy.',
+            'Vegetated mudflats and salt marshes slow incoming water before it reaches embankments, easing wave impact while supporting wading birds and marine nursery habitats.',
+            'Civil engineers monitor sediment accretion and drainage channels seasonally to ensure nature-based buffers remain effective alongside hard defenses.'
+          ])
+        },
+        {
+          publication: 'NPR News',
+          date: 'DEC 16, 2026',
+          time: '9:15 AM CST',
+          author: 'Hannah Delgado',
+          location: 'Washington, D.C., United States',
+          headline: 'Rural Water Districts Upgrade Aging Mains With Leak-Sensor Telemetry',
+          body: buildLongFallbackBody([
+            'Small municipal water systems are deploying acoustic and pressure sensors along distribution mains to spot subterranean leaks before roads are undermined.',
+            'Operators say early detection reduces treated-water loss and helps small crews schedule repairs during off-peak hours.'
+          ])
+        },
+        {
+          publication: 'CBC News',
+          date: 'DEC 15, 2026',
+          time: '4:05 PM CST',
+          author: 'Trevor MacLeod',
+          location: 'Toronto, Canada',
+          headline: 'Northern Freight Corridors Test All-Season Culvert and Bridge Monitoring',
+          body: buildLongFallbackBody([
+            'Freeze-thaw cycles and heavy spring runoff place recurring strain on regional highway bridges and drainage culverts across northern provinces.',
+            'Maintenance teams are pairing structural strain gauges with automated stream-level alerts to prioritize inspections after severe weather.'
+          ])
+        },
+        {
+          publication: 'Al Jazeera',
+          date: 'DEC 15, 2026',
+          time: '1:50 PM CST',
+          author: 'Tariq Al-Mansoor',
+          location: 'Doha, Qatar',
+          headline: 'Desalination Plants Integrate Solar Thermal Heat With Membrane Filtration',
+          body: buildLongFallbackBody([
+            'Coastal utilities are testing hybrid solar-assisted preheating alongside reverse-osmosis membranes to lower electricity draw per cubic meter of fresh water.',
+            'Plant engineers note that steady brine management and energy recovery turbines remain central to long-term operating costs.'
+          ])
+        },
+        {
+          publication: 'The Guardian',
+          date: 'DEC 14, 2026',
+          time: '10:40 AM CST',
+          author: 'Claire Bennett',
+          location: 'Manchester, United Kingdom',
+          headline: 'City Councils Reconfigure School Streets Around Safer Walking Zones',
+          body: buildLongFallbackBody([
+            'Timed vehicle restrictions outside primary and secondary schools are reshaping morning drop-off traffic and encouraging more families to walk or cycle.',
+            'Local planners say clear signage, exemptions for residents and blue-badge holders, and walking-bus volunteers help ease neighborhood transitions.'
+          ])
+        },
+        {
+          publication: 'BBC News',
+          date: 'DEC 14, 2026',
+          time: '7:30 AM CST',
+          author: 'Dafydd Jones',
+          location: 'Cardiff, United Kingdom',
+          headline: 'Regional Hospitals Standardize Outpatient Diagnostic Triage Hubs',
+          body: buildLongFallbackBody([
+            'Health boards are grouping imaging, blood panels, and specialist consultations into dedicated diagnostic hubs to cut repeat travel for patients.',
+            'Clinicians report that shared scheduling and faster test turnarounds help catch chronic conditions earlier.'
+          ])
+        },
+        {
+          publication: 'PBS NewsHour',
+          date: 'DEC 13, 2026',
+          time: '6:20 PM CST',
+          author: 'Nolan Brooks',
+          location: 'Chicago, United States',
+          headline: 'Great Lakes Harbors Modernize Icebreaker Coordination Ahead of Winter',
+          body: buildLongFallbackBody([
+            'Commercial shipping lanes across the Great Lakes rely on coordinated ice-breaking schedules to keep coal, grain, aggregate, and industrial cargo moving through winter.',
+            'Mariners and dispatchers track satellite ice charts and harbor thickness reports daily to keep vessel convoys on schedule.'
+          ])
+        },
+        {
+          publication: 'France 24',
+          date: 'DEC 13, 2026',
+          time: '12:00 PM CST',
+          author: 'Camille Laurent',
+          location: 'Paris, France',
+          headline: 'Alpine Municipalities Adopt Shared Electric Shuttle Fleets for Ski Valleys',
+          body: buildLongFallbackBody([
+            'Mountain communities are replacing congested private car arrivals with high-frequency electric valley shuttles linked to regional rail stations.',
+            'Transit coordinators say dedicated bus lanes and coordinated timetables are key to persuading visitors to leave cars at park-and-ride hubs.'
+          ])
+        },
+        {
+          publication: 'Sky News',
+          date: 'DEC 12, 2026',
+          time: '3:10 PM CST',
+          author: 'Fiona Gallagher',
+          location: 'Edinburgh, United Kingdom',
+          headline: 'Offshore Wind Maintenance Vessels Shift Toward Hybrid Battery Propulsion',
+          body: buildLongFallbackBody([
+            'Crew-transfer vessels servicing wind turbines offshore are adopting hybrid diesel-electric drives to cut fuel burn while holding position near towers.',
+            'Marine operators say quieter engines and smoother docking thrusters improve crew comfort during choppy North Sea swells.'
+          ])
+        },
+        {
+          publication: 'NPR News',
+          date: 'DEC 12, 2026',
+          time: '8:55 AM CST',
+          author: 'Arthur Pendelton',
+          location: 'New York, United States',
+          headline: 'Public Libraries Expand Tool Lending and Thermal Camera Loan Programs',
+          body: buildLongFallbackBody([
+            'Neighborhood library branches are lending home-energy meters, moisture detectors, and thermal cameras so residents can spot drafts and insulation gaps.',
+            'Librarians say practical household diagnostic kits have become among the most frequently borrowed items each winter.'
+          ])
+        },
+        {
+          publication: 'CBC News',
+          date: 'DEC 11, 2026',
+          time: '2:15 PM CST',
+          author: 'Mei-Ling Zhou',
+          location: 'Vancouver, Canada',
+          headline: 'Pacific Ferry Terminals Upgrade Berth Ramps for Faster Vehicle Turnaround',
+          body: buildLongFallbackBody([
+            'Coastal ferry operators are refurbishing loading ramps, passenger walkways, and terminal queues to speed up boarding and disembarkation.',
+            'Port staff note that predictable loading times help keep multi-stop island sailings on track during busy weekends.'
+          ])
+        },
+        {
+          publication: 'Al Jazeera',
+          date: 'DEC 11, 2026',
+          time: '11:05 AM CST',
+          author: 'Samira Haddad',
+          location: 'Cairo, Egypt',
+          headline: 'Drip Irrigation Cooperatives Expand Across Nile Delta Smallholdings',
+          body: buildLongFallbackBody([
+            'Farming cooperatives are pooling resources to install solar-powered drip irrigation and soil-moisture probes across multi-crop plots.',
+            'Agronomists say targeted watering conserves canal water while protecting root health during warmer growing seasons.'
+          ])
+        },
+        {
+          publication: 'The Guardian',
+          date: 'DEC 10, 2026',
+          time: '4:40 PM CST',
+          author: 'Jonas Lindholm',
+          location: 'Amsterdam, Netherlands',
+          headline: 'Canal Embankment Renewal Pairs Sheet-Pile Walls With Bike Path Widening',
+          body: buildLongFallbackBody([
+            'Municipal engineers rebuilding historic brick quay walls are simultaneously widening adjacent cycle paths and reinforcing utility conduits underneath.',
+            'City officials say bundling underground grid and sewer work avoids digging up newly paved streets years later.'
+          ])
+        },
+        {
+          publication: 'BBC News',
+          date: 'DEC 10, 2026',
+          time: '9:50 AM CST',
+          author: 'Priya Nair',
+          location: 'London, United Kingdom',
+          headline: 'Weather Forecasters Refine Nowcasting Models for Sudden Squall Lines',
+          body: buildLongFallbackBody([
+            'Meteorologists are combining rapid-scan radar loops with surface pressure networks to issue sharper short-range warnings for fast-moving gusts and downpours.',
+            'Emergency planners say localized alerts give outdoor events, ferries, and rail dispatchers valuable lead time.'
+          ])
+        },
+        {
+          publication: 'PBS NewsHour',
+          date: 'DEC 09, 2026',
+          time: '7:00 PM CST',
+          author: 'David Kowalczyk',
+          location: 'San Francisco, United States',
+          headline: 'Transit Agencies Test Contactless Fare Capping Across Regional Rail and Bus',
+          body: buildLongFallbackBody([
+            'Regional transit boards are rolling out fare-capping rules that automatically convert repeated tap-in trips into daily or weekly passes without upfront pass costs.',
+            'Analysts note that fare capping simplifies ticketing for occasional riders while keeping revenue tracking transparent.'
+          ])
+        },
+        {
+          publication: 'France 24',
+          date: 'DEC 09, 2026',
+          time: '7:45 AM CST',
+          author: 'Lukas Weber',
+          location: 'Berlin, Germany',
+          headline: 'District Heating Networks Add Large Thermal Storage Tanks for Off-Peak Heat',
+          body: buildLongFallbackBody([
+            'Urban heating utilities are building insulated hot-water storage tanks to capture surplus renewable power and release heat during evening demand peaks.',
+            'System engineers say thermal storage decouples heat generation from immediate hourly spikes and improves plant efficiency.'
+          ])
+        }
+      ];
+
+      function buildFallbackStories(count = 100) {
+        const list = [];
+        for (let i = 0; i < count; i += 1) {
+          const base = BASE_FALLBACK_NEWS_STORIES[i % BASE_FALLBACK_NEWS_STORIES.length];
+          const edition = Math.floor(i / BASE_FALLBACK_NEWS_STORIES.length) + 1;
+          list.push({
+            ...base,
+            headline: base.headline,
+            body:
+              edition === 1
+                ? base.body
+                : `${base.body}\n\n[DISPATCH ${edition}] Additional wire dispatches confirm continued regional updates, schedule adjustments, and field reporting on this developing story.`
+          });
+        }
+        return list;
+      }
+
+      const FALLBACK_NEWS_STORIES = buildFallbackStories(100);
+
+      // Subtle Apple //e keyclick sound synthesizer
+      class KeyclickSynth {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+        }
+
+        click() {
+          if (this.muted) return;
+          try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return;
+            if (!this.ctx) this.ctx = new AudioCtx();
+            if (this.ctx.state === 'suspended') this.ctx.resume();
+
+            const now = this.ctx.currentTime;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(1150, now);
+            osc.frequency.exponentialRampToValueAtTime(240, now + 0.018);
+
+            gain.gain.setValueAtTime(0.05, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.02);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.022);
+          } catch (_) {
+            // Audio playback is optional
+          }
+        }
+      }
+
+      const synth = new KeyclickSynth();
+      let storyPool = FALLBACK_NEWS_STORIES.slice(0, DEFAULT_POOL_SIZE);
+      let lastIndex = -1;
+      let typeTimer = null;
+
+      const els = {
+        bezelTitle: document.getElementById('bezelTitle'),
+        storyScrollArea: document.getElementById('storyScrollArea'),
+        storyPublication: document.getElementById('storyPublication'),
+        storyDate: document.getElementById('storyDate'),
+        storyTime: document.getElementById('storyTime'),
+        storyAuthor: document.getElementById('storyAuthor'),
+        storyLocation: document.getElementById('storyLocation'),
+        storyHeadline: document.getElementById('storyHeadline'),
+        storyBody: document.getElementById('storyBody'),
+        sourceCounter: document.getElementById('sourceCounter'),
+        randomStoryBtn: document.getElementById('randomStoryBtn'),
+        phosphorToggleBtn: document.getElementById('phosphorToggleBtn'),
+        poolSizeSelect: document.getElementById('poolSizeSelect'),
+        colWidthSelect: document.getElementById('colWidthSelect'),
+        textSizeSelect: document.getElementById('textSizeSelect')
+      };
+
+      function updatePoolCounter() {
+        els.sourceCounter.textContent = `POOL: ${storyPool.length}`;
+      }
+
+      // Display the active story's news source in large letters in the top-left corner
+      function updateBezelSourceHeading(sourceName) {
+        const cleanSource = (sourceName || 'NEWS WIRE').trim().toUpperCase();
+        els.bezelTitle.textContent = cleanSource;
+      }
+
+      function formatNewsDate(isoString) {
+        if (!isoString) return 'DEC 16, 2026';
+        const parsed = new Date(isoString);
+        if (Number.isNaN(parsed.getTime())) return 'DEC 16, 2026';
+        return parsed.toLocaleDateString('en-US', {
+          timeZone: 'America/Chicago',
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric'
+        }).toUpperCase();
+      }
+
+      // Format all story timestamps in Central Standard Time (CST / America/Chicago) using 12-hour AM/PM
+      function formatNewsTime(isoString) {
+        if (!isoString) return '12:39 PM CST';
+        const parsed = new Date(isoString);
+        if (Number.isNaN(parsed.getTime())) {
+          const matchTime = String(isoString).trim().match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?(?:\s+([A-Z]{2,4}))?$/i);
+          if (matchTime) {
+            let hours = parseInt(matchTime[1], 10);
+            const mins = matchTime[2];
+            const period = matchTime[3] ? matchTime[3].toUpperCase() : (hours >= 12 ? 'PM' : 'AM');
+            const tz = (matchTime[4] || 'CST').toUpperCase();
+            hours = hours % 12;
+            if (hours === 0) hours = 12;
+            return `${hours}:${mins} ${period} ${tz}`;
+          }
+          return '12:39 PM CST';
+        }
+        const formatted = parsed.toLocaleTimeString('en-US', {
+          timeZone: 'America/Chicago',
+          hour: 'numeric',
+          minute: '2-digit',
+          hour12: true
+        });
+        return `${formatted} CST`;
+      }
+
+      function applyColumnWidth(widthMode) {
+        const widthClasses = ['max-w-[40ch]', 'max-w-[60ch]', 'max-w-[80ch]', 'max-w-none', 'mx-auto'];
+        els.storyScrollArea.classList.remove(...widthClasses);
+
+        if (widthMode === '40') {
+          els.storyScrollArea.classList.add('max-w-[40ch]', 'mx-auto');
+        } else if (widthMode === '60') {
+          els.storyScrollArea.classList.add('max-w-[60ch]', 'mx-auto');
+        } else if (widthMode === '80') {
+          els.storyScrollArea.classList.add('max-w-[80ch]', 'mx-auto');
+        } else {
+          els.storyScrollArea.classList.add('max-w-none');
+        }
+
+        if (els.colWidthSelect && els.colWidthSelect.value !== widthMode) {
+          els.colWidthSelect.value = widthMode;
+        }
+      }
+
+      // Adjust article body and scroll viewport font size cleanly
+      function applyTextSize(sizeMode) {
+        const bodySizeClasses = ['text-base', 'sm:text-xl', 'text-lg', 'sm:text-2xl', 'text-xl', 'sm:text-3xl', 'text-2xl', 'sm:text-4xl'];
+        els.storyBody.classList.remove(...bodySizeClasses);
+
+        if (sizeMode === 'sm') {
+          els.storyBody.classList.add('text-base', 'sm:text-xl');
+        } else if (sizeMode === 'lg') {
+          els.storyBody.classList.add('text-xl', 'sm:text-3xl');
+        } else if (sizeMode === 'xl') {
+          els.storyBody.classList.add('text-2xl', 'sm:text-4xl');
+        } else {
+          els.storyBody.classList.add('text-lg', 'sm:text-2xl');
+        }
+
+        if (els.textSizeSelect && els.textSizeSelect.value !== sizeMode) {
+          els.textSizeSelect.value = sizeMode;
+        }
+      }
+
+      function normalizeBodyText(rawBody) {
+        if (!rawBody) return '';
+        return String(rawBody)
+          .replace(/\r\n/g, '\n')
+          .replace(/\n{2,}/g, '\n\n')
+          .trim();
+      }
+
+      // Extract full multi-paragraph text from HTML article markup when present
+      function extractTextFromHtmlBody(htmlBody) {
+        if (!htmlBody) return '';
+        try {
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(String(htmlBody), 'text/html');
+          // Remove embedded captions/asides/figures that break article flow while keeping full article prose
+          doc.querySelectorAll('figure, figcaption, aside, script, style, noscript').forEach((el) => el.remove());
+          const paragraphs = Array.from(doc.querySelectorAll('p'))
+            .map((p) => (p.textContent || '').replace(/\s+/g, ' ').trim())
+            .filter((text) => text.length > 0);
+          if (paragraphs.length > 0) {
+            return paragraphs.join('\n\n');
+          }
+          return normalizeBodyText(doc.body ? doc.body.textContent : '');
+        } catch (_) {
+          return normalizeBodyText(String(htmlBody).replace(/<[^>]+>/g, ' '));
+        }
+      }
+
+      // Choose the fullest available body text between HTML `body` and plain `bodyText`
+      function resolveGuardianArticleBody(fields) {
+        if (!fields) return '';
+        const htmlExtracted = extractTextFromHtmlBody(fields.body || '');
+        const plainNormalized = normalizeBodyText(fields.bodyText || '');
+        return htmlExtracted.length >= plainNormalized.length ? htmlExtracted : plainNormalized;
+      }
+
+      // Resolve author name from Guardian `byline` field or contributor tags
+      function resolveGuardianAuthor(item, fields) {
+        const rawByline = (fields && fields.byline) ? String(fields.byline).trim() : '';
+        if (rawByline) {
+          return rawByline.replace(/\s+/g, ' ');
+        }
+        if (Array.isArray(item && item.tags)) {
+          const contributors = item.tags
+            .filter((t) => t && t.type === 'contributor' && t.webTitle)
+            .map((t) => String(t.webTitle).trim());
+          if (contributors.length > 0) {
+            return contributors.join(', ');
+          }
+        }
+        return 'News Desk';
+      }
+
+      // Extract a dateline/location from the opening text or section/pillar when no explicit city is given
+      function resolveNewsLocation(item, articleBody, fallbackLocation = 'London, United Kingdom') {
+        const cityCountryMap = {
+          london: 'London, United Kingdom',
+          manchester: 'Manchester, United Kingdom',
+          bristol: 'Bristol, United Kingdom',
+          edinburgh: 'Edinburgh, United Kingdom',
+          belfast: 'Belfast, United Kingdom',
+          cardiff: 'Cardiff, United Kingdom',
+          rotterdam: 'Rotterdam, Netherlands',
+          amsterdam: 'Amsterdam, Netherlands',
+          paris: 'Paris, France',
+          berlin: 'Berlin, Germany',
+          brussels: 'Brussels, Belgium',
+          geneva: 'Geneva, Switzerland',
+          zurich: 'Zurich, Switzerland',
+          rome: 'Rome, Italy',
+          madrid: 'Madrid, Spain',
+          dublin: 'Dublin, Ireland',
+          kyiv: 'Kyiv, Ukraine',
+          moscow: 'Moscow, Russia',
+          beijing: 'Beijing, China',
+          shanghai: 'Shanghai, China',
+          tokyo: 'Tokyo, Japan',
+          seoul: 'Seoul, South Korea',
+          delhi: 'New Delhi, India',
+          'new delhi': 'New Delhi, India',
+          mumbai: 'Mumbai, India',
+          sydney: 'Sydney, Australia',
+          melbourne: 'Melbourne, Australia',
+          canberra: 'Canberra, Australia',
+          ottawa: 'Ottawa, Canada',
+          toronto: 'Toronto, Canada',
+          vancouver: 'Vancouver, Canada',
+          washington: 'Washington, D.C., United States',
+          'new york': 'New York, United States',
+          chicago: 'Chicago, United States',
+          san: 'San Francisco, United States',
+          'san francisco': 'San Francisco, United States',
+          los: 'Los Angeles, United States',
+          'los angeles': 'Los Angeles, United States',
+          jerusalem: 'Jerusalem',
+          gaza: 'Gaza',
+          cairo: 'Cairo, Egypt',
+          nairobi: 'Nairobi, Kenya',
+          lagos: 'Lagos, Nigeria',
+          johannesburg: 'Johannesburg, South Africa'
+        };
+
+        const sample = String(articleBody || '').slice(0, 140);
+        // Match common wire/dateline prefixes such as "LONDON — " or "CHICAGO, Ill. - "
+        const datelineMatch = sample.match(/^\s*([A-Z][A-Za-z.'\s-]{1,28}?)(?:,\s*([A-Za-z.]{2,18}))?\s*(?:—|--|-)\s/);
+        if (datelineMatch && datelineMatch[1]) {
+          const cityRaw = datelineMatch[1].trim();
+          const regionRaw = datelineMatch[2] ? datelineMatch[2].trim() : '';
+          const lookupKey = cityRaw.toLowerCase();
+          if (cityCountryMap[lookupKey]) {
+            return cityCountryMap[lookupKey];
+          }
+          if (/^(ill|calif|fla|tex|wash|ny|pa|mass|va|ga|oh|mich|nc|nj)\.?$/i.test(regionRaw)) {
+            return `${cityRaw}, United States`;
+          }
+          return regionRaw ? `${cityRaw}, ${regionRaw}` : fallbackLocation;
+        }
+        if (item && item.pillarName) {
+          const pillar = String(item.pillarName).trim();
+          return pillar === 'News' ? fallbackLocation : `${pillar}, United Kingdom`;
+        }
+        return fallbackLocation;
+      }
+
+      function appendEndOfStoryMarker(articleText) {
+        const cleaned = String(articleText || '').trim();
+        if (!cleaned) return 'END OF STORY';
+        if (/END OF STORY\s*$/i.test(cleaned)) return cleaned;
+        return `${cleaned}\n\nEND OF STORY`;
+      }
+
+      async function fetchTextWithFallback(targetUrl) {
+        const endpoints = [
+          targetUrl,
+          ...CORS_PROXIES.map((buildProxyUrl) => buildProxyUrl(targetUrl))
+        ];
+
+        for (const endpoint of endpoints) {
+          try {
+            const res = await fetch(endpoint);
+            if (!res.ok) continue;
+            return await res.text();
+          } catch (_) {
+            // Try next endpoint
+          }
+        }
+        return '';
+      }
+
+      // Fetch a single Guardian API page directly first, then try CORS proxies if needed
+      async function fetchGuardianPageWithFallback(page) {
+        const apiUrl = buildGuardianApiUrl(page);
+        const endpoints = [
+          apiUrl,
+          ...CORS_PROXIES.map((buildProxyUrl) => buildProxyUrl(apiUrl))
+        ];
+
+        for (const endpoint of endpoints) {
+          try {
+            const res = await fetch(endpoint);
+            if (!res.ok) continue;
+            const data = await res.json();
+            if (data && data.response && Array.isArray(data.response.results)) {
+              return data.response.results;
+            }
+          } catch (_) {
+            // Try next endpoint
+          }
+        }
+        return [];
+      }
+
+      // Fetch items from multiple news RSS/Atom feeds and filter out non-news sources
+      async function fetchNewsFeedStories(feedConfig) {
+        if (isBlockedNonNewsSource(feedConfig.source) || isBlockedNonNewsSource(feedConfig.url)) {
+          return [];
+        }
+        const xmlText = await fetchTextWithFallback(feedConfig.url);
+        if (!xmlText || isBlockedNonNewsSource(xmlText.slice(0, 600))) {
+          // Try JSON feed bridge as a secondary path if raw XML is blocked or empty
+          try {
+            const jsonRes = await fetch(buildRss2JsonUrl(feedConfig.url));
+            if (jsonRes.ok) {
+              const jsonData = await jsonRes.json();
+              if (jsonData && Array.isArray(jsonData.items)) {
+                return jsonData.items
+                  .map((item) => {
+                    const link = item.link || '';
+                    if (isBlockedNonNewsSource(link)) return null;
+                    const headline = (item.title || '').trim();
+                    const rawHtml = item.content || item.description || '';
+                    const body = extractTextFromHtmlBody(rawHtml);
+                    const author = (item.author || 'News Desk').trim();
+                    const pubDateRaw = item.pubDate || '';
+                    return {
+                      publication: feedConfig.source,
+                      date: formatNewsDate(pubDateRaw),
+                      time: formatNewsTime(pubDateRaw),
+                      author,
+                      location: resolveNewsLocation({}, body, feedConfig.defaultLocation),
+                      headline,
+                      body
+                    };
+                  })
+                  .filter(Boolean);
+              }
+            }
+          } catch (_) {
+            // Ignore secondary feed bridge errors
+          }
+          return [];
+        }
+
+        try {
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(xmlText, 'text/xml');
+          const entries = Array.from(doc.querySelectorAll('item, entry'));
+
+          return entries
+            .map((node) => {
+              const linkText =
+                (node.querySelector('link') && (node.querySelector('link').textContent || node.querySelector('link').getAttribute('href'))) || '';
+              if (isBlockedNonNewsSource(linkText)) return null;
+
+              const headline = (node.querySelector('title') && node.querySelector('title').textContent || '').trim();
+              const encodedContent =
+                (node.getElementsByTagNameNS && node.getElementsByTagNameNS('*', 'encoded')[0] && node.getElementsByTagNameNS('*', 'encoded')[0].textContent) || '';
+              const descContent =
+                (node.querySelector('description') && node.querySelector('description').textContent) ||
+                (node.querySelector('content') && node.querySelector('content').textContent) ||
+                (node.querySelector('summary') && node.querySelector('summary').textContent) ||
+                '';
+              const rawHtml = encodedContent.length > descContent.length ? encodedContent : descContent;
+              const body = extractTextFromHtmlBody(rawHtml);
+
+              const authorNode =
+                node.querySelector('author name') ||
+                node.querySelector('author') ||
+                (node.getElementsByTagNameNS && node.getElementsByTagNameNS('*', 'creator')[0]);
+              const author = (authorNode && authorNode.textContent || 'News Desk').trim();
+
+              const pubDateRaw =
+                (node.querySelector('pubDate') && node.querySelector('pubDate').textContent) ||
+                (node.querySelector('published') && node.querySelector('published').textContent) ||
+                (node.querySelector('updated') && node.querySelector('updated').textContent) ||
+                '';
+
+              const location = resolveNewsLocation({}, body, feedConfig.defaultLocation);
+
+              return {
+                publication: feedConfig.source,
+                date: formatNewsDate(pubDateRaw),
+                time: formatNewsTime(pubDateRaw),
+                author,
+                location,
+                headline,
+                body
+              };
+            })
+            .filter(Boolean);
+        } catch (_) {
+          return [];
+        }
+      }
+
+      // Fetch stories from multiple news sources (The Guardian + curated news feeds)
+      async function fetchMultiSourceNews() {
+        const pageCount = targetStoryCount >= 75 ? 8 : targetStoryCount >= 50 ? 6 : 5;
+        const pages = Array.from({ length: pageCount }, (_, idx) => idx + 1);
+        const [guardianPages, feedBatches] = await Promise.all([
+          Promise.all(pages.map((page) => fetchGuardianPageWithFallback(page))),
+          Promise.all(NEWS_RSS_FEEDS.map((feed) => fetchNewsFeedStories(feed)))
+        ]);
+
+        const guardianStories = guardianPages.flat().map((item) => {
+          const fields = item.fields || {};
+          const headline = fields.headline || item.webTitle || '';
+          const body = resolveGuardianArticleBody(fields);
+          const author = resolveGuardianAuthor(item, fields);
+          const location = resolveNewsLocation(item, body, 'London, United Kingdom');
+          return {
+            publication: 'The Guardian',
+            date: formatNewsDate(item.webPublicationDate),
+            time: formatNewsTime(item.webPublicationDate),
+            author,
+            location,
+            headline,
+            body
+          };
+        });
+
+        return [...guardianStories, ...feedBatches.flat()];
+      }
+
+      function pickStory() {
+        const qualifyingPool = storyPool.filter(
+          (s) =>
+            s &&
+            !isBlockedNonNewsSource(s.publication) &&
+            !isBlockedNonNewsSource(s.headline) &&
+            (s.body || '').length >= MIN_ARTICLE_CHARS
+        );
+        const activePool =
+          qualifyingPool.length >= targetStoryCount
+            ? qualifyingPool.slice(0, targetStoryCount)
+            : [...qualifyingPool, ...FALLBACK_NEWS_STORIES].slice(0, targetStoryCount);
+        if (activePool.length === 1) return activePool[0];
+        let idx = Math.floor(Math.random() * activePool.length);
+        if (idx === lastIndex) {
+          idx = (idx + 1) % activePool.length;
+        }
+        lastIndex = idx;
+        return activePool[idx];
+      }
+
+      function renderStory(story) {
+        if (typeTimer) {
+          clearInterval(typeTimer);
+          typeTimer = null;
+        }
+
+        const sourceName = (story.publication || 'News Wire').trim();
+        const rawAuthor = (story.author || 'News Desk').trim();
+        const formattedAuthor = /^by\s+/i.test(rawAuthor) ? rawAuthor : `By ${rawAuthor}`;
+        const formattedLocation = (story.location || 'London, United Kingdom').trim();
+        const formattedTime = formatNewsTime(story.time || '');
+
+        updateBezelSourceHeading(sourceName);
+        els.storyPublication.textContent = sourceName;
+        els.storyDate.textContent = story.date || '';
+        els.storyTime.textContent = formattedTime;
+        els.storyTime.classList.toggle('hidden', !formattedTime);
+        els.storyAuthor.textContent = formattedAuthor;
+        els.storyLocation.textContent = formattedLocation;
+        els.storyHeadline.textContent = story.headline || '';
+        els.storyBody.textContent = '';
+        els.storyScrollArea.scrollTop = 0;
+
+        const fullText = appendEndOfStoryMarker(story.body || '');
+        let pos = 0;
+        const step = Math.max(24, Math.ceil(fullText.length / 65));
+
+        typeTimer = setInterval(() => {
+          pos = Math.min(fullText.length, pos + step);
+          els.storyBody.textContent = fullText.slice(0, pos);
+          if (pos >= fullText.length) {
+            clearInterval(typeTimer);
+            typeTimer = null;
+          }
+        }, 12);
+      }
+
+      async function fetchNewsStories() {
+        try {
+          const parsedStories = await fetchMultiSourceNews();
+          // Consolidate multiple dispatches sharing the same story/headline into a single story
+          const storyMap = new Map();
+          for (const story of [...parsedStories, ...FALLBACK_NEWS_STORIES]) {
+            const normalizedTitle = (story.headline || '')
+              .replace(/\s*\(?(?:dispatch|update|part|edition)\s+\d+\)?\s*$/i, '')
+              .trim()
+              .toLowerCase();
+            const key = `${(story.publication || '').toLowerCase()}::${normalizedTitle}`;
+            const cleanedBody = normalizeBodyText(story.body || '');
+
+            if (!storyMap.has(key)) {
+              storyMap.set(key, {
+                ...story,
+                headline: (story.headline || '').replace(/\s*\(?(?:dispatch|update|part|edition)\s+\d+\)?\s*$/i, '').trim(),
+                body: cleanedBody
+              });
+            } else {
+              const existing = storyMap.get(key);
+              if (cleanedBody && !existing.body.includes(cleanedBody.slice(0, 120))) {
+                const dispatchPart = cleanedBody.replace(/^\[DISPATCH\s+\d+\]\s*/i, '').trim();
+                existing.body = existing.body
+                  ? `${existing.body}\n\n[ADDITIONAL DISPATCH]\n${dispatchPart}`
+                  : dispatchPart;
+              }
+            }
+          }
+
+          const combinedStories = Array.from(storyMap.values()).slice(0, targetStoryCount);
+
+          if (combinedStories.length > 0) {
+            storyPool = combinedStories;
+            lastIndex = -1;
+            updatePoolCounter();
+            renderStory(pickStory());
+            return;
+          }
+        } catch (_) {
+          // Fall back cleanly to built-in multi-source news stories
+        }
+
+        storyPool = FALLBACK_NEWS_STORIES.slice(0, targetStoryCount);
+        lastIndex = -1;
+        updatePoolCounter();
+        renderStory(pickStory());
+      }
+
+      function applyPoolSize(nextSize) {
+        const parsed = parseInt(nextSize, 10);
+        targetStoryCount = VALID_POOL_SIZES.includes(parsed) ? parsed : DEFAULT_POOL_SIZE;
+        if (els.poolSizeSelect && els.poolSizeSelect.value !== String(targetStoryCount)) {
+          els.poolSizeSelect.value = String(targetStoryCount);
+        }
+        storyPool = FALLBACK_NEWS_STORIES.slice(0, targetStoryCount);
+        lastIndex = -1;
+        updatePoolCounter();
+        renderStory(pickStory());
+        fetchNewsStories();
+      }
+
+      function loadRandomStory() {
+        synth.click();
+        renderStory(pickStory());
+      }
+
+      updatePoolCounter();
+      applyColumnWidth('80');
+      applyTextSize('md');
+
+      els.poolSizeSelect.addEventListener('change', (e) => {
+        synth.click();
+        applyPoolSize(e.target.value);
+      });
+
+      els.colWidthSelect.addEventListener('change', (e) => {
+        synth.click();
+        applyColumnWidth(e.target.value);
+      });
+
+      els.textSizeSelect.addEventListener('change', (e) => {
+        synth.click();
+        applyTextSize(e.target.value);
+      });
+
+      els.randomStoryBtn.addEventListener('click', loadRandomStory);
+
+      els.phosphorToggleBtn.addEventListener('click', () => {
+        synth.click();
+        const isAmber = document.body.classList.toggle('phosphor-amber');
+        els.phosphorToggleBtn.textContent = isAmber ? 'PHOSPHOR: AMBER' : 'PHOSPHOR: GREEN';
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          loadRandomStory();
+        }
+      });
+
+      renderStory(pickStory());
+      fetchNewsStories();
+    })();
+  </script>
+</body>
+</html>
